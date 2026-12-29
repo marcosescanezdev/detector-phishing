@@ -5,6 +5,7 @@ Uso: python -m detector_phishing.modelos.exportar_lenguaje
 
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -52,19 +53,28 @@ def exportar() -> None:
         dynamo=True,
         external_data=False,
     )
-    quantize_dynamic(COMPLETO, REDUCIDO, weight_type=QuantType.QInt8)
+    # De las variantes probadas, la más parecida al modelo completo en 500 correos de
+    # entrenamiento por idioma: mismo aviso en el 99,6 % (es) y el 100 % (en).
+    quantize_dynamic(
+        COMPLETO, REDUCIDO, weight_type=QuantType.QInt8, per_channel=True, reduce_range=True
+    )
 
 
-def predecir_onnx(ruta: Path, piezas: list[list[int]]) -> np.ndarray:
-    """Predice de uno en uno, como hará el navegador."""
-    sesion = ort.InferenceSession(str(ruta), providers=["CPUExecutionProvider"])
-    resultado = np.empty(len(piezas))
-    for i, p in enumerate(piezas):
+def predecir_onnx(ruta: Path, piezas: list[list[int]], a_la_vez: int = 1) -> np.ndarray:
+    """Predice cada correo por separado, como hará el navegador."""
+    opciones = ort.SessionOptions()
+    if a_la_vez > 1:
+        opciones.intra_op_num_threads = 1
+    sesion = ort.InferenceSession(str(ruta), opciones, providers=["CPUExecutionProvider"])
+
+    def predecir_uno(p: list[int]) -> float:
         ids = np.array([p], dtype=np.int64)
         entrada = {"input_ids": ids, "attention_mask": np.ones_like(ids)}
         a, b = sesion.run(None, entrada)[0][0]
-        resultado[i] = 1 / (1 + np.exp(a - b))
-    return resultado
+        return 1 / (1 + np.exp(a - b))
+
+    with ThreadPoolExecutor(a_la_vez) as hilos:
+        return np.array(list(hilos.map(predecir_uno, piezas)))
 
 
 def milisegundos_por_correo(funcion, cantidad: int) -> float:
@@ -93,7 +103,7 @@ def main() -> None:
     pruebas = (("externa_en", externa, "en"), ("complementaria_es", complementaria, "es"))
     for nombre, correos, idioma in pruebas:
         piezas = codificar(troceador, correos[ENTRADA])
-        antes, despues = predecir(modelo, piezas), predecir_onnx(REDUCIDO, piezas)
+        antes, despues = predecir(modelo, piezas), predecir_onnx(REDUCIDO, piezas, a_la_vez=8)
         umbral = umbrales[idioma]
         informe[nombre] = {
             "diferencia_media": float(np.abs(antes - despues).mean()),

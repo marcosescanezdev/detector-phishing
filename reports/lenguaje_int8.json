@@ -1,0 +1,91 @@
+{
+  "mb_onnx_completo": 123.140894,
+  "mb_onnx_int8": 31.891208,
+  "mb_vocabulario": 1.0924,
+  "mb_base": {
+    "en": 1.082686,
+    "es": 0.568846
+  },
+  "externa_en": {
+    "diferencia_media": 0.020452954294116036,
+    "mismo_aviso": 0.9790368271954675,
+    "umbral_0.5": {
+      "phishing": 1311,
+      "legitimos": 3984,
+      "detectados": 1181,
+      "falsos_positivos": 259,
+      "exhaustividad": 0.900839054157132,
+      "exhaustividad_ic95": [
+        0.8834702850877304,
+        0.9158655436539218
+      ],
+      "tasa_falsos_positivos": 0.06501004016064257,
+      "tasa_falsos_positivos_ic95": [
+        0.05776551021575548,
+        0.07309264623659709
+      ],
+      "precision": 0.8201388888888889,
+      "f1": 0.8585968738640495,
+      "auc": 0.9746453395580797
+    },
+    "umbral_alto": {
+      "phishing": 1311,
+      "legitimos": 3984,
+      "detectados": 956,
+      "falsos_positivos": 82,
+      "exhaustividad": 0.7292143401983219,
+      "exhaustividad_ic95": [
+        0.704516036589826,
+        0.752573243213916
+      ],
+      "tasa_falsos_positivos": 0.020582329317269075,
+      "tasa_falsos_positivos_ic95": [
+        0.016613281855255707,
+        0.025475049837758376
+      ],
+      "precision": 0.9210019267822736,
+      "f1": 0.8139633886760324,
+      "auc": 0.9746453395580797
+    }
+  },
+  "complementaria_es": {
+    "diferencia_media": 0.07268540567263859,
+    "mismo_aviso": 0.9229898074745186,
+    "umbral_0.5": {
+      "phishing": 1766,
+      "legitimos": 0,
+      "detectados": 286,
+      "falsos_positivos": 0,
+      "exhaustividad": 0.16194790486976218,
+      "exhaustividad_ic95": [
+        0.1455022548396769,
+        0.17986109971137448
+      ],
+      "tasa_falsos_positivos": null,
+      "tasa_falsos_positivos_ic95": null,
+      "precision": null,
+      "f1": null,
+      "auc": null
+    },
+    "umbral_alto": {
+      "phishing": 1766,
+      "legitimos": 0,
+      "detectados": 65,
+      "falsos_positivos": 0,
+      "exhaustividad": 0.03680634201585504,
+      "exhaustividad_ic95": [
+        0.028982147955250524,
+        0.04664134287014311
+      ],
+      "tasa_falsos_positivos": null,
+      "tasa_falsos_positivos_ic95": null,
+      "precision": null,
+      "f1": null,
+      "auc": null
+    }
+  },
+  "ms_por_correo": {
+    "base": 0.7261699999996077,
+    "lenguaje_int8": 18.83745666666679
+  }
+}

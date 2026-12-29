@@ -19,15 +19,25 @@ def _numero(valor: float, decimales: int = 1) -> str:
     return f"{valor:.{decimales}f}".replace(".", ",")
 
 
-def tabla(base: dict, lenguaje: dict, idioma: str) -> str:
+# Pruebas repetidas con la versión de 8 bits, que es la que usaría el navegador.
+_PRUEBAS_8_BITS = {
+    "prueba_externa_spamassassin": "externa_en",
+    "complementaria_spearphishmx": "complementaria_es",
+}
+
+
+def tabla(base: dict, lenguaje: dict, reducido: dict, idioma: str) -> str:
     lineas = [
         "| Prueba | Aviso | Modelo | Precisión | Exhaustividad | F1 | Falsos positivos |",
         "|---|---|---|---|---|---|---|",
     ]
     for clave, titulo in _PRUEBAS[idioma].items():
         for nivel, aviso in _NIVELES.items():
-            for nombre, informe in (("Base", base["final"]), ("Lenguaje", lenguaje[idioma])):
-                lineas.append(_fila(titulo, aviso, nombre, *_celdas(informe[clave][nivel])))
+            medidas = {"Base": base["final"][clave], "Lenguaje": lenguaje[idioma][clave]}
+            if clave in _PRUEBAS_8_BITS:
+                medidas["Lenguaje (8 bits)"] = reducido[_PRUEBAS_8_BITS[clave]]
+            for nombre, medida in medidas.items():
+                lineas.append(_fila(titulo, aviso, nombre, *_celdas(medida[nivel])))
     return "\n".join(lineas)
 
 
@@ -54,11 +64,11 @@ guion significa que esa prueba solo contiene phishing y la métrica no se puede 
 
 ## Inglés
 
-{tabla(_leer("base_en"), lenguaje, "en")}
+{tabla(_leer("base_en"), lenguaje, reducido, "en")}
 
 ## Español
 
-{tabla(_leer("base_es"), lenguaje, "es")}
+{tabla(_leer("base_es"), lenguaje, reducido, "es")}
 
 ## Coste en el navegador
 
