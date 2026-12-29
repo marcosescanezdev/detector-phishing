@@ -14,7 +14,7 @@ RUTA_LIMPIOS = CARPETA_PROCESADOS / "limpios.csv"
 
 
 def preparar_tabla(original: pd.DataFrame, fuente: Fuente) -> pd.DataFrame:
-    asuntos = original["subject"].fillna("").astype(str)
+    asuntos = original[fuente.columna_asunto].fillna("").astype(str)
     cuerpos = original[fuente.columna_cuerpo].fillna("").astype(str)
     legibles = [texto_legible(a, c) for a, c in zip(asuntos, cuerpos, strict=True)]
     tabla = pd.DataFrame(
@@ -23,11 +23,13 @@ def preparar_tabla(original: pd.DataFrame, fuente: Fuente) -> pd.DataFrame:
             "fuente": fuente.nombre,
             "idioma": fuente.idioma,
             "uso": fuente.uso,
-            "etiqueta": original["label"].astype(int),
+            "etiqueta": original[fuente.columna_etiqueta].astype(int),
             "texto": legibles,
             "texto_limpio": [limpiar_texto(t) for t in legibles],
         }
     )
+    if fuente.solo_etiqueta is not None:
+        tabla = tabla[tabla["etiqueta"] == fuente.solo_etiqueta]
     return tabla[tabla["texto"].map(es_util)]
 
 

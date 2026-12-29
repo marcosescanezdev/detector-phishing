@@ -25,9 +25,19 @@ Los correos **no se incluyen en el repositorio**: pertenecen a terceros y pueden
 | `Nazario.csv` | Inglés | Entrenamiento | CC BY 4.0 |
 | `SpamAssasin.csv` | Inglés | Prueba externa | CC BY 4.0 |
 | `Spaphish dataset - DiB.csv` | Español | Entrenamiento | CC BY 4.0 |
-| `SpearPhishMX_dataset_publico.csv` | Español | Prueba externa | CC BY 4.0 |
+| `SpearPhishMX_dataset_publico.csv` | Español | Prueba complementaria | CC BY 4.0 |
 
 La licencia cubre cada recopilación. Los derechos del texto de los correos siguen siendo de sus autores.
+
+### Por qué SpearPhishMX no es la prueba externa en español
+
+Al buscar duplicados aparecieron correos compartidos con SpaPhish y con la etiqueta contraria. Su clase 0 significa «no es *spear phishing*», no «legítimo»: incluye estafas genéricas que SpaPhish clasifica como phishing. Por eso:
+
+- Se descarta su clase 0.
+- Su clase 1, que parece redactada con plantillas, solo sirve para medir detección (exhaustividad), no falsos positivos.
+- Si un correo está en ambas fuentes, se conserva el de SpaPhish.
+
+**Consecuencia:** en español no hay una prueba externa completa.
 
 ## Atribución
 

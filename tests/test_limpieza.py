@@ -40,23 +40,35 @@ def test_texto_legible_quita_trucos_pero_conserva_la_redaccion():
     )
 
 
+def test_las_formas_de_ocultar_datos_quedan_iguales():
+    oculto = "Escribe a <EMAIL> o llama al <TELEFONO> hoy"
+    visible = "Escribe a <mailto:ana@correo[.]example> o llama al 55 12 34 56 hoy"
+    assert limpiar_texto(texto_legible("", oculto)) == limpiar_texto(texto_legible("", visible))
+
+
+def test_quita_etiquetas_html_e_imagenes_incrustadas():
+    assert (
+        limpiar_texto(texto_legible("", "<p>Hola</p> [cid:image001.png] equipo")) == "hola equipo"
+    )
+
+
 def test_es_util_descarta_vacios_y_otros_alfabetos():
     assert es_util("Tu factura de este mes ya está disponible")
     assert not es_util("ok")
     assert not es_util("您的账户已被暂停" * 10 + " please verify your account now")
 
 
-def test_preparar_tabla_conserva_origen_y_descarta_inutiles():
+def test_preparar_tabla_descarta_inutiles_y_clases_no_fiables():
     fuente = next(f for f in FUENTES if f.nombre == "spearphishmx")
     original = pd.DataFrame(
         {
-            "subject": ["Aviso importante", None],
-            "cuerpo_sanitizado": ["Confirma tu cuenta hoy mismo", "ok"],
-            "label": [1, 0],
+            "asunto": ["Aviso importante", None, "Reunión del lunes"],
+            "cuerpo_sanitizado": ["Confirma tu cuenta hoy mismo", "ok", "Nos vemos a las diez"],
+            "etiqueta": [1, 1, 0],
         }
     )
     tabla = preparar_tabla(original, fuente)
 
     assert tabla["id"].tolist() == ["spearphishmx-0"]
     assert tabla["texto_limpio"].tolist() == ["aviso importante confirma tu cuenta hoy mismo"]
-    assert tabla[["idioma", "uso", "etiqueta"]].iloc[0].tolist() == ["es", "externa", 1]
+    assert tabla[["idioma", "uso", "etiqueta"]].iloc[0].tolist() == ["es", "complementaria", 1]

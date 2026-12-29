@@ -16,13 +16,16 @@ SPEARPHISHMX = "https://data.mendeley.com/datasets/h4bxjk84jb/2"
 class Fuente:
     nombre: str
     idioma: str  # "en" o "es"
-    uso: str  # "entrenamiento" o "externa"
+    uso: str  # "entrenamiento", "externa" o "complementaria" (solo mide detección)
     archivo: str  # nombre original, tal como lo publica el autor
     pagina: str
     suma: str  # "algoritmo:valor", publicada por el repositorio de origen
     url: str | None = None  # None: hay que descargarlo a mano desde la página
+    columna_asunto: str = "subject"
     columna_cuerpo: str = "body"
+    columna_etiqueta: str = "label"
     separador: str = ","
+    solo_etiqueta: int | None = None  # si se indica, se descartan las demás clases
 
     @property
     def ruta(self) -> Path:
@@ -49,15 +52,21 @@ FUENTES = (
         archivo="Spaphish dataset - DiB.csv",
         pagina=SPAPHISH,
         suma="sha256:656b2245d58da72d640680e5c2a168673a130b38607f2a427c773bbb167e995e",
+        columna_etiqueta="Label",
     ),
+    # Su clase 0 significa "no es spear phishing", no "legítimo": incluye estafas genéricas
+    # (Netflix, iCloud, paquetería) que SpaPhish marca como phishing. Solo se usa la clase 1.
     Fuente(
         nombre="spearphishmx",
         idioma="es",
-        uso="externa",
+        uso="complementaria",
         archivo="SpearPhishMX_dataset_publico.csv",
         pagina=SPEARPHISHMX,
         suma="sha256:12c4f5fbd6458fe0a73f44db4abd634f04055e64e40d8d104f7cece5ce53ae32",
+        columna_asunto="asunto",
         columna_cuerpo="cuerpo_sanitizado",
+        columna_etiqueta="etiqueta",
         separador=";",
+        solo_etiqueta=1,
     ),
 )
