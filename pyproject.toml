@@ -10,6 +10,8 @@ requires-python = ">=3.11"
 dependencies = ["pandas>=2.2", "scikit-learn>=1.5"]
 
 [project.optional-dependencies]
+# PyTorch se instala aparte, según la tarjeta gráfica (ver README).
+lenguaje = ["torch>=2.10", "transformers>=5,<6", "onnx>=1.20", "onnxruntime>=1.20", "onnxscript"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]

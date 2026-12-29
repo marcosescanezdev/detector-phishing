@@ -113,9 +113,9 @@ def _validar_en_otra_fuente(entreno: pd.DataFrame, configuracion: str, fuera: st
     return {c: (validacion["etiqueta"].to_numpy(), p) for c, p in probabilidades.items()}
 
 
-def entrenar_ingles() -> dict:
+def separar_ingles() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Devuelve entrenamiento, prueba interna y prueba externa, siempre los mismos."""
     correos = cargar("en")
-    externa = correos[correos["uso"] == "externa"]
     propios = correos[correos["uso"] == "entrenamiento"]
     entreno, prueba = train_test_split(
         propios,
@@ -123,6 +123,11 @@ def entrenar_ingles() -> dict:
         random_state=SEMILLA,
         stratify=propios["fuente"] + propios["etiqueta"].astype(str),
     )
+    return entreno, prueba, correos[correos["uso"] == "externa"]
+
+
+def entrenar_ingles() -> dict:
+    entreno, prueba, externa = separar_ingles()
 
     # Nazario solo tiene phishing: sirve para entrenar y medir detección, no para elegir C.
     fuentes = ("ceas_08", "enron")
