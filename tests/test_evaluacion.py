@@ -1,7 +1,7 @@
 import pytest
 from sklearn.metrics import f1_score, precision_score, recall_score
 
-from detector_phishing.evaluacion import calcular_metricas, intervalo_wilson
+from detector_phishing.evaluacion import calcular_metricas, elegir_umbral, intervalo_wilson
 
 REALES = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
 PROBABILIDADES = [0.9, 0.8, 0.5, 0.2, 0.7, 0.4, 0.3, 0.1, 0.1, 0.0]
@@ -36,3 +36,10 @@ def test_intervalo_wilson():
     # Valores de referencia conocidos para 8 aciertos de 10.
     bajo, alto = intervalo_wilson(8, 10)
     assert (bajo, alto) == pytest.approx((0.490, 0.943), abs=0.001)
+
+
+def test_elegir_umbral_limita_los_falsos_positivos():
+    reales = [0] * 10 + [1]
+    probabilidades = [0.0] * 8 + [0.6, 0.8, 0.9]
+    assert elegir_umbral([(reales, probabilidades)], 0.1) == pytest.approx(0.61)
+    assert elegir_umbral([(reales, probabilidades)], 0.0) == pytest.approx(0.81)

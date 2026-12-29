@@ -1,6 +1,8 @@
-"""Entrena y mide los modelos base, con y sin marcas (marcaurl, marcaemail, marcanumero).
+"""Entrena y mide los modelos base.
 
-Los ajustes se eligen solo con datos de entrenamiento. Las pruebas externas no deciden nada.
+Compara tres configuraciones: con marcas (marcaurl, marcaemail, marcanumero), sin ellas y la
+final, que usa la mejor de las dos y limpia el vocabulario. Los ajustes y los umbrales se
+eligen solo con datos de entrenamiento: las pruebas externas no deciden nada.
 
 Uso: python -m detector_phishing.modelos.entrenar_base en|es
 """
@@ -14,17 +16,29 @@ import pandas as pd
 from joblib import Parallel, delayed
 from scipy.sparse.csgraph import connected_components
 from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, train_test_split
+from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 
 from detector_phishing.datos.agrupar import RUTA_SIN_DUPLICADOS
 from detector_phishing.datos.fuentes import RAIZ
-from detector_phishing.evaluacion import calcular_metricas
-from detector_phishing.modelos.base import SEMILLA, VALORES_C, crear_modelo, quitar_marcas
+from detector_phishing.evaluacion import calcular_metricas, elegir_umbral
+from detector_phishing.modelos.base import (
+    MIN_CORREOS,
+    SEMILLA,
+    VALORES_C,
+    VARIANTE_ELEGIDA,
+    crear_modelo,
+    quitar_marcas,
+)
+from detector_phishing.modelos.vocabulario import elegir_vocabulario
 
 CARPETA_MODELOS = RAIZ / "models"
 CARPETA_INFORMES = RAIZ / "reports"
-VARIANTES = ("con_marcas", "sin_marcas")
+CONFIGURACIONES = ("con_marcas", "sin_marcas", "final")
 REPETICIONES = 3
+
+# A partir de este umbral se avisa de "phishing probable"; entre 0,5 y él, "sospechoso".
+# En inglés se valida con fuentes no vistas, una prueba más dura, y se tolera más.
+TASA_MAXIMA = {"en": 0.05, "es": 0.01}
 
 
 def cargar(idioma: str) -> pd.DataFrame:
@@ -32,32 +46,71 @@ def cargar(idioma: str) -> pd.DataFrame:
     correos = correos[correos["idioma"] == idioma].reset_index(drop=True)
     correos["con_marcas"] = correos["texto_limpio"]
     correos["sin_marcas"] = correos["texto_limpio"].map(quitar_marcas)
+    correos["final"] = correos[VARIANTE_ELEGIDA[idioma]]
     return correos
 
 
-def medir(modelo, correos: pd.DataFrame, variante: str) -> dict:
-    probabilidades = modelo.predict_proba(correos[variante])[:, 1]
-    return calcular_metricas(correos["etiqueta"], probabilidades)
+def _vocabulario(entreno: pd.DataFrame, configuracion: str) -> list[str] | None:
+    if configuracion != "final":
+        return None
+    minimo = MIN_CORREOS[entreno["idioma"].iloc[0]]
+    return elegir_vocabulario(entreno, configuracion, minimo)
+
+
+def _entrenar(entreno: pd.DataFrame, configuracion: str, c: float, vocabulario=None):
+    if vocabulario is None:
+        vocabulario = _vocabulario(entreno, configuracion)
+    minimo = MIN_CORREOS[entreno["idioma"].iloc[0]]
+    modelo = crear_modelo(c, minimo, vocabulario)
+    return modelo.fit(entreno[configuracion], entreno["etiqueta"])
+
+
+def _predecir_con_cada_c(
+    entreno: pd.DataFrame, prueba: pd.DataFrame, configuracion: str, vocabulario=None
+) -> dict[float, np.ndarray]:
+    """Prueba todos los valores de C calculando el TF-IDF una sola vez."""
+    modelo = crear_modelo(1.0, MIN_CORREOS[entreno["idioma"].iloc[0]], vocabulario)
+    x = modelo["tfidf"].fit_transform(entreno[configuracion])
+    x_prueba = modelo["tfidf"].transform(prueba[configuracion])
+    clasificador = modelo["clasificador"]
+    return {
+        c: clasificador.set_params(C=c).fit(x, entreno["etiqueta"]).predict_proba(x_prueba)[:, 1]
+        for c in VALORES_C
+    }
+
+
+def _probabilidades(modelo, correos: pd.DataFrame, configuracion: str) -> np.ndarray:
+    return modelo.predict_proba(correos[configuracion])[:, 1]
+
+
+def medir(modelo, correos: pd.DataFrame, configuracion: str, umbral: float) -> dict:
+    """Mide con los dos umbrales: el de "sospechoso" y el de "phishing probable"."""
+    probabilidades = _probabilidades(modelo, correos, configuracion)
+    return {
+        "umbral_0.5": calcular_metricas(correos["etiqueta"], probabilidades),
+        "umbral_alto": calcular_metricas(correos["etiqueta"], probabilidades, umbral),
+    }
+
+
+def guardar(modelo, idioma: str, umbral: float) -> None:
+    paquete = {
+        "modelo": modelo,
+        "idioma": idioma,
+        "variante": VARIANTE_ELEGIDA[idioma],
+        "umbral_alto": umbral,
+    }
+    joblib.dump(paquete, CARPETA_MODELOS / f"base_{idioma}.joblib")
 
 
 # --- Inglés: hay varias fuentes, así que se valida siempre con una no vista ---
 
 
-def _f1_en_otra_fuente(datos: pd.DataFrame, variante: str, c: float, fuera: str) -> float:
-    entreno, validacion = datos[datos["fuente"] != fuera], datos[datos["fuente"] == fuera]
-    modelo = crear_modelo(c).fit(entreno[variante], entreno["etiqueta"])
-    return medir(modelo, validacion, variante)["f1"]
-
-
-def _nazario_sin_haberlo_visto(entreno: pd.DataFrame, variante: str, c: float) -> dict:
-    """CEAS y Enron mezclan spam y phishing; Nazario es solo phishing.
-
-    Mide si lo aprendido con spam sirve para detectar phishing de una fuente nueva.
-    """
-    es_nazario = entreno["fuente"] == "nazario"
-    otros = entreno[~es_nazario]
-    modelo = crear_modelo(c).fit(otros[variante], otros["etiqueta"])
-    return medir(modelo, entreno[es_nazario], variante)
+def _validar_en_otra_fuente(entreno: pd.DataFrame, configuracion: str, fuera: str) -> dict:
+    """Entrena sin una fuente y devuelve sus predicciones en ella para cada valor de C."""
+    dentro, validacion = entreno[entreno["fuente"] != fuera], entreno[entreno["fuente"] == fuera]
+    vocabulario = _vocabulario(dentro, configuracion)
+    probabilidades = _predecir_con_cada_c(dentro, validacion, configuracion, vocabulario)
+    return {c: (validacion["etiqueta"].to_numpy(), p) for c, p in probabilidades.items()}
 
 
 def entrenar_ingles() -> dict:
@@ -71,28 +124,35 @@ def entrenar_ingles() -> dict:
         stratify=propios["fuente"] + propios["etiqueta"].astype(str),
     )
 
-    # Nazario solo tiene phishing: sirve para entrenar, no para calcular F1.
-    casos = [(v, c, f) for v in VARIANTES for c in VALORES_C for f in ("ceas_08", "enron")]
-    notas = Parallel(n_jobs=4)(delayed(_f1_en_otra_fuente)(entreno, *caso) for caso in casos)
-    validacion = pd.DataFrame(casos, columns=["variante", "c", "fuera"]).assign(f1=notas)
+    # Nazario solo tiene phishing: sirve para entrenar y medir detección, no para elegir C.
+    fuentes = ("ceas_08", "enron")
+    casos = [(conf, fuera) for conf in CONFIGURACIONES for fuera in (*fuentes, "nazario")]
+    resultados = Parallel(n_jobs=4)(delayed(_validar_en_otra_fuente)(entreno, *x) for x in casos)
+    validacion = dict(zip(casos, resultados, strict=True))
 
     informe = {}
-    for variante in VARIANTES:
-        tabla = validacion[validacion["variante"] == variante]
-        medias = tabla.groupby("c")["f1"].mean()
-        c = float(medias.idxmax())
-        modelo = crear_modelo(c).fit(entreno[variante], entreno["etiqueta"])
-        joblib.dump(modelo, CARPETA_MODELOS / f"base_en_{variante}.joblib")
-        informe[variante] = {
+    for conf in CONFIGURACIONES:
+        f1 = {
+            c: [calcular_metricas(*validacion[conf, f][c])["f1"] for f in fuentes]
+            for c in VALORES_C
+        }
+        c = max(VALORES_C, key=lambda valor: np.mean(f1[valor]))
+        umbral = elegir_umbral([validacion[conf, f][c] for f in fuentes], TASA_MAXIMA["en"])
+        modelo = _entrenar(entreno, conf, c)
+        if conf == "final":
+            guardar(modelo, "en", umbral)
+        nazario = validacion[conf, "nazario"][c]
+        informe[conf] = {
             "c": c,
-            "validacion_f1_por_fuente": tabla[tabla["c"] == c].set_index("fuera")["f1"].to_dict(),
-            "validacion_f1_media_por_c": {str(k): v for k, v in medias.items()},
-            "prueba_interna": medir(modelo, prueba, variante),
-            "prueba_interna_por_fuente": {
-                nombre: medir(modelo, grupo, variante) for nombre, grupo in prueba.groupby("fuente")
+            "umbral_alto": umbral,
+            "validacion_f1_por_fuente": dict(zip(fuentes, f1[c], strict=True)),
+            "validacion_f1_media_por_c": {str(k): float(np.mean(v)) for k, v in f1.items()},
+            "nazario_sin_haberlo_visto": {
+                "umbral_0.5": calcular_metricas(*nazario),
+                "umbral_alto": calcular_metricas(*nazario, umbral),
             },
-            "nazario_sin_haberlo_visto": _nazario_sin_haberlo_visto(entreno, variante, c),
-            "prueba_externa_spamassassin": medir(modelo, externa, variante),
+            "prueba_interna": medir(modelo, prueba, conf, umbral),
+            "prueba_externa_spamassassin": medir(modelo, externa, conf, umbral),
         }
     return informe
 
@@ -116,52 +176,73 @@ def agrupar_campanas(textos: pd.Series, umbral: float = 0.3) -> np.ndarray:
     return connected_components(comunes, directed=False)[1]
 
 
-def _buscar_c(datos: pd.DataFrame, variante: str, semilla: int) -> GridSearchCV:
-    busqueda = GridSearchCV(
-        crear_modelo(min_correos=3),
-        {"clasificador__C": VALORES_C},
-        scoring="f1",
-        cv=StratifiedGroupKFold(4, shuffle=True, random_state=semilla),
+def _buscar_c(datos: pd.DataFrame, configuracion: str, semilla: int):
+    """Elige C con una validación cruzada interna y entrena con todos los datos recibidos."""
+    vocabulario = _vocabulario(datos, configuracion)
+    cortes = StratifiedGroupKFold(4, shuffle=True, random_state=semilla).split(
+        datos, datos["etiqueta"], datos["campana"]
     )
-    return busqueda.fit(datos[variante], datos["etiqueta"], groups=datos["campana"])
+    f1 = {c: [] for c in VALORES_C}
+    for entreno, prueba in cortes:
+        dentro, fuera = datos.iloc[entreno], datos.iloc[prueba]
+        for c, p in _predecir_con_cada_c(dentro, fuera, configuracion, vocabulario).items():
+            f1[c].append(calcular_metricas(fuera["etiqueta"], p)["f1"])
+    mejor = max(VALORES_C, key=lambda c: np.mean(f1[c]))
+    return _entrenar(datos, configuracion, mejor, vocabulario)
 
 
-def _predecir_parte(datos, variante, semilla, entreno, prueba):
-    busqueda = _buscar_c(datos.iloc[entreno], variante, semilla)
-    return prueba, busqueda.predict_proba(datos.iloc[prueba][variante])[:, 1]
+def _predecir_parte(datos, configuracion, semilla, entreno, prueba):
+    modelo = _buscar_c(datos.iloc[entreno], configuracion, semilla)
+    return prueba, _probabilidades(modelo, datos.iloc[prueba], configuracion)
 
 
-def entrenar_espanol() -> dict:
+def predicciones_cruzadas(propios: pd.DataFrame, configuracion: str) -> list[np.ndarray]:
+    """Predice cada correo con un modelo que no lo ha visto; una lista por repetición."""
+    repeticiones = []
+    for semilla in range(REPETICIONES):
+        cortes = StratifiedGroupKFold(5, shuffle=True, random_state=semilla).split(
+            propios, propios["etiqueta"], propios["campana"]
+        )
+        partes = Parallel(n_jobs=4)(
+            delayed(_predecir_parte)(propios, configuracion, semilla, a, b) for a, b in cortes
+        )
+        probabilidades = np.empty(len(propios))
+        for indices, valores in partes:
+            probabilidades[indices] = valores
+        repeticiones.append(probabilidades)
+    return repeticiones
+
+
+def cargar_espanol() -> tuple[pd.DataFrame, pd.DataFrame]:
     correos = cargar("es")
     propios = correos[correos["uso"] == "entrenamiento"].reset_index(drop=True)
     propios["campana"] = agrupar_campanas(propios["con_marcas"])
-    complementaria = correos[correos["uso"] == "complementaria"]
+    return propios, correos[correos["uso"] == "complementaria"]
 
+
+def _media(repeticiones: list[dict]) -> dict:
+    claves = ("precision", "exhaustividad", "f1", "tasa_falsos_positivos", "auc")
+    return {clave: float(np.mean([r[clave] for r in repeticiones])) for clave in claves}
+
+
+def entrenar_espanol() -> dict:
+    propios, complementaria = cargar_espanol()
+    reales = propios["etiqueta"].to_numpy()
     informe = {"campanas": int(propios["campana"].nunique()), "correos": len(propios)}
-    for variante in VARIANTES:
-        repeticiones = []
-        for semilla in range(REPETICIONES):
-            cortes = StratifiedGroupKFold(5, shuffle=True, random_state=semilla).split(
-                propios, propios["etiqueta"], propios["campana"]
-            )
-            partes = Parallel(n_jobs=4)(
-                delayed(_predecir_parte)(propios, variante, semilla, a, b) for a, b in cortes
-            )
-            probabilidades = np.empty(len(propios))
-            for indices, valores in partes:
-                probabilidades[indices] = valores
-            repeticiones.append(calcular_metricas(propios["etiqueta"], probabilidades))
-
-        final = _buscar_c(propios, variante, SEMILLA)
-        joblib.dump(final.best_estimator_, CARPETA_MODELOS / f"base_es_{variante}.joblib")
-        informe[variante] = {
-            "c": final.best_params_["clasificador__C"],
-            "validacion_cruzada": repeticiones,
-            "validacion_cruzada_media": {
-                clave: float(np.mean([r[clave] for r in repeticiones]))
-                for clave in ("precision", "exhaustividad", "f1", "tasa_falsos_positivos", "auc")
+    for conf in CONFIGURACIONES:
+        repeticiones = predicciones_cruzadas(propios, conf)
+        umbral = elegir_umbral([(reales, p) for p in repeticiones], TASA_MAXIMA["es"])
+        final = _buscar_c(propios, conf, SEMILLA)
+        if conf == "final":
+            guardar(final, "es", umbral)
+        informe[conf] = {
+            "c": final["clasificador"].C,
+            "umbral_alto": umbral,
+            "validacion_cruzada": {
+                "umbral_0.5": _media([calcular_metricas(reales, p) for p in repeticiones]),
+                "umbral_alto": _media([calcular_metricas(reales, p, umbral) for p in repeticiones]),
             },
-            "complementaria_spearphishmx": medir(final, complementaria, variante),
+            "complementaria_spearphishmx": medir(final, complementaria, conf, umbral),
         }
     return informe
 
@@ -172,7 +253,9 @@ def main() -> None:
     CARPETA_INFORMES.mkdir(exist_ok=True)
     informe = {"en": entrenar_ingles, "es": entrenar_espanol}[idioma]()
     ruta = CARPETA_INFORMES / f"base_{idioma}.json"
-    ruta.write_text(json.dumps(informe, indent=2, ensure_ascii=False), encoding="utf-8")
+    ruta.write_text(
+        json.dumps(informe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
     print(f"Informe guardado en {ruta}")
 
 

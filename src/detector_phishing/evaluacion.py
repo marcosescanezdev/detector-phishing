@@ -15,6 +15,21 @@ def intervalo_wilson(aciertos: int, total: int, z: float = 1.96) -> tuple[float,
     return (centro - margen) / divisor, (centro + margen) / divisor
 
 
+def elegir_umbral(predicciones: list[tuple], tasa_maxima: float) -> float:
+    """Menor umbral (de 0,50 a 0,99) cuya tasa media de falsos positivos no supera la máxima.
+
+    predicciones: una pareja (reales, probabilidades) por cada validación.
+    """
+    for umbral in np.arange(50, 100) / 100:
+        tasas = [
+            np.mean(np.asarray(probabilidades)[np.asarray(reales) == 0] >= umbral)
+            for reales, probabilidades in predicciones
+        ]
+        if np.mean(tasas) <= tasa_maxima:
+            return float(umbral)
+    return 0.99
+
+
 def calcular_metricas(reales, probabilidades, umbral: float = 0.5) -> dict:
     """Calcula las métricas; las que no se pueden medir con esos datos quedan en None.
 
