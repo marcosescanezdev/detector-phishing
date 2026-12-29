@@ -11,6 +11,7 @@ los legítimos, y en el phishing las deja como "ana@correo[.]com". Ambas formas 
 import html
 import re
 import unicodedata
+from typing import NamedTuple
 
 MARCA_URL = "marcaurl"
 MARCA_EMAIL = "marcaemail"
@@ -35,17 +36,29 @@ _ETIQUETA_HTML = re.compile(
 )
 _RESTOS_DE_CORREO = re.compile(r"\[cid:[^\]]*\]|mailto:", re.IGNORECASE)
 
-# Cada patrón tiene la forma normal y la separada por espacios de Enron.
+# Una sola expresión reconoce todo lo que nos interesa, por orden de prioridad. Los enlaces y
+# correos tienen dos formas: la normal y la separada por espacios de Enron.
 # "hxxp" es la forma habitual de desactivar un enlace peligroso.
-_URL = re.compile(
-    r"(?:h[tx]{2}ps?://|www\.)\S+"
-    r"|(?:h[tx]{2}ps? : / / |www \. )[\w-]+(?: [./?=&%:-] [\w-]+)*"
+_PIEZA = re.compile(
+    r"""
+    (?P<url>    (?:h[tx]{2}ps?://|www\.)\S+
+              | (?:h[tx]{2}ps?\ :\ /\ /\ |www\ \.\ )[\w-]+(?:\ [./?=&%:-]\ [\w-]+)* )
+  | (?P<email>  [\w.+-]+@[\w-]+(?:\.[\w-]+)+
+              | [\w.+-]+\ @\ [\w-]+(?:\ \.\ [\w-]+)+ )
+  | (?P<numero> \d+(?:\ ?[.,:/-]\ ?\d+)* )
+  | (?P<palabra>[^\W\d_]+ | [!?$€£%] )
+    """,
+    re.VERBOSE,
 )
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|[\w.+-]+ @ [\w-]+(?: \. [\w-]+)+")
-_NUMERO = re.compile(r"\d+(?: ?[.,:/-] ?\d+)*")
-_MARCA_REPETIDA = re.compile(rf"\b({MARCA_URL}|{MARCA_EMAIL}|{MARCA_NUMERO})(?: \1\b)+")
-_SIGNOS = re.compile(r"([!?$€£%])")
-_RESTO = re.compile(r"[^\w\s!?$€£%]|_")
+_MARCA_DE = {"url": MARCA_URL, "email": MARCA_EMAIL, "numero": MARCA_NUMERO}
+
+
+class Pieza(NamedTuple):
+    """Una palabra, signo o marca, y el trozo del texto legible del que sale."""
+
+    termino: str
+    inicio: int
+    fin: int
 
 
 def texto_legible(asunto: str, cuerpo: str) -> str:
@@ -62,16 +75,30 @@ def texto_legible(asunto: str, cuerpo: str) -> str:
     return texto.strip()
 
 
+def _minusculas(texto: str) -> str:
+    """Pasa a minúsculas sin cambiar la longitud, para que las posiciones sigan valiendo."""
+    minusculas = texto.lower()
+    if len(minusculas) == len(texto):
+        return minusculas
+    return "".join(c.lower() if len(c.lower()) == 1 else c for c in texto)
+
+
+def trocear(texto: str) -> list[Pieza]:
+    """Divide un texto legible en piezas y recuerda dónde estaba cada una."""
+    piezas: list[Pieza] = []
+    for encontrado in _PIEZA.finditer(_minusculas(texto)):
+        termino = _MARCA_DE.get(encontrado.lastgroup, encontrado.group())
+        inicio, fin = encontrado.span()
+        # Un teléfono con espacios ("55 12 34") cuenta como un solo número.
+        if piezas and termino in _MARCA_DE.values() and piezas[-1].termino == termino:
+            inicio = piezas.pop().inicio
+        piezas.append(Pieza(termino, inicio, fin))
+    return piezas
+
+
 def limpiar_texto(texto: str) -> str:
     """Deja solo palabras, marcas y signos con significado, separados por un espacio."""
-    texto = " ".join(texto.lower().split())
-    texto = _URL.sub(f" {MARCA_URL} ", texto)
-    texto = _EMAIL.sub(f" {MARCA_EMAIL} ", texto)
-    texto = _NUMERO.sub(f" {MARCA_NUMERO} ", texto)
-    texto = _RESTO.sub(" ", texto)
-    texto = _SIGNOS.sub(r" \1 ", texto)
-    # Un teléfono con espacios ("55 12 34") cuenta como un solo número.
-    return _MARCA_REPETIDA.sub(r"\1", " ".join(texto.split()))
+    return " ".join(pieza.termino for pieza in trocear(texto))
 
 
 def es_util(texto: str) -> bool:

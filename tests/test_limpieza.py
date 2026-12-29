@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from detector_phishing.datos.fuentes import FUENTES
-from detector_phishing.datos.limpieza import es_util, limpiar_texto, texto_legible
+from detector_phishing.datos.limpieza import es_util, limpiar_texto, texto_legible, trocear
 from detector_phishing.datos.preparar import preparar_tabla
 
 
@@ -72,3 +72,11 @@ def test_preparar_tabla_descarta_inutiles_y_clases_no_fiables():
     assert tabla["id"].tolist() == ["spearphishmx-0"]
     assert tabla["texto_limpio"].tolist() == ["aviso importante confirma tu cuenta hoy mismo"]
     assert tabla[["idioma", "uso", "etiqueta"]].iloc[0].tolist() == ["es", "complementaria", 1]
+
+
+def test_trocear_recuerda_de_donde_sale_cada_pieza():
+    texto = "İUrgente! Llama al 55 12 34 o entra en www.banco.example"
+    trozos = {p.termino: texto[p.inicio : p.fin] for p in trocear(texto)}
+    assert trozos["llama"] == "Llama"
+    assert trozos["marcanumero"] == "55 12 34"
+    assert trozos["marcaurl"] == "www.banco.example"
