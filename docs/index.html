@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- El navegador bloquea cualquier conexión que no sea a esta misma web. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Detector de phishing explicable</title>
+<meta name="description" content="Pega un correo en español o inglés y mira qué partes lo hacen sospechoso. Todo ocurre en tu navegador.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2307080b'/%3E%3Cpath d='M5 9h22v14H5zl11 8 11-8' fill='none' stroke='%238fd0ff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="salto" href="#correo">Ir al detector</a>
+<header class="dentro">
+  <a href="https://marcosescanezdev.github.io/">Marcos</a>
+  <nav aria-label="Apartados"><a href="#como">Cómo decide</a><a href="#resultados">Resultados</a><a href="#limites">Límites</a></nav>
+</header>
+
+<main>
+<section class="dentro intro">
+  <h1>¿Este correo es phishing?</h1>
+  <p>Pega un correo en español o inglés y mira qué partes lo hacen sospechoso. Se analiza en tu navegador: el texto no sale de tu equipo.</p>
+</section>
+
+<div class="dentro panel">
+  <form id="formulario">
+    <fieldset class="ejemplos"><legend>Prueba con un ejemplo inventado</legend><div id="ejemplos"></div></fieldset>
+    <label for="asunto">Asunto</label>
+    <input id="asunto" autocomplete="off" spellcheck="false">
+    <label for="correo">Correo</label>
+    <textarea id="correo" rows="13" spellcheck="false" required></textarea>
+    <div class="acciones">
+      <button class="btn fuerte" type="submit">Analizar</button>
+      <button class="btn" type="button" id="borrar">Borrar</button>
+      <label class="idioma" for="idioma">Idioma
+        <select id="idioma"><option value="">Detectar</option><option value="es">Español</option><option value="en">Inglés</option></select>
+      </label>
+    </div>
+  </form>
+
+  <section id="resultado" aria-label="Resultado">
+    <div id="veredicto" role="status">
+      <h2 id="nivel">Sin analizar</h2>
+      <p id="consejo">Escribe o pega un correo y pulsa Analizar.</p>
+    </div>
+    <div id="detalle" hidden>
+      <div class="escala">
+        <div class="barra" aria-hidden="true"><i class="corte" id="corte-medio"></i><i class="corte" id="corte-alto"></i><i id="aguja"></i></div>
+        <p id="puntuacion"></p>
+      </div>
+      <div id="bloque-frases"><h3>Lo que más suma</h3><ol id="frases"></ol></div>
+      <h3>El correo, palabra a palabra</h3>
+      <p class="leyenda"><mark class="sube n3">suma sospecha</mark> <mark class="baja n3">resta sospecha</mark> <span>Más intenso, más peso.</span></p>
+      <div id="anotado" tabindex="0" role="region" aria-label="Correo con las palabras señaladas"></div>
+    </div>
+  </section>
+</div>
+
+<section id="como" class="dentro texto">
+  <h2>Cómo decide</h2>
+  <p>El modelo aprendió de miles de correos qué palabras y parejas de palabras son más habituales en el phishing que en los correos legítimos. Cada una tiene un peso, y la puntuación es la suma de los que aparecen.</p>
+  <p>Por eso la explicación es exacta: los colores no son una aproximación, sino los sumandos del cálculo. Hay un modelo para cada idioma.</p>
+  <p>La puntuación ordena los correos por sospecha, pero no es una probabilidad: un 90 no significa que nueve de cada diez sean phishing.</p>
+</section>
+
+<section id="resultados" class="dentro texto">
+  <h2>Resultados</h2>
+  <p>Medidos con correos que el modelo no había visto. «Detectado» es la parte del phishing que encuentra; «falsas alarmas», la parte de correos legítimos que marca por error.</p>
+  <div class="tabla"><table>
+    <thead><tr><th scope="col">Prueba</th><th scope="col">Aviso</th><th scope="col">Detectado</th><th scope="col">Falsas alarmas</th></tr></thead>
+    <tbody id="cifras"></tbody>
+  </table></div>
+  <p class="nota">El guion indica que esa prueba solo contiene phishing, así que no mide falsas alarmas.</p>
+</section>
+
+<section id="limites" class="dentro texto">
+  <h2>Límites</h2>
+  <ul>
+    <li><strong>«Sin señales claras» no significa seguro.</strong> Se le escapan estafas con tono de conversación, sin urgencia ni enlaces.</li>
+    <li><strong>Confunde algunos avisos reales.</strong> Entregas, recibos y códigos de seguridad se parecen mucho a las estafas que los imitan.</li>
+    <li><strong>Solo lee el texto.</strong> No comprueba el remitente, los adjuntos ni adónde llevan los enlaces.</li>
+    <li><strong>En español ha aprendido de pocos correos,</strong> y no hay otra fuente completa con la que comprobar sus falsas alarmas.</li>
+    <li><strong>En inglés, parte de los ejemplos malos son spam corriente,</strong> no phishing. Puede marcar publicidad.</li>
+  </ul>
+  <p>Es un proyecto de aprendizaje, no una herramienta de seguridad. Si dudas de un correo, no pulses sus enlaces y contacta con la entidad por su web o teléfono oficiales.</p>
+</section>
+</main>
+
+<footer class="dentro">
+  <p>Entrenado con <a href="https://doi.org/10.5281/zenodo.8339691">Phishing Email Curated Datasets</a> (Champa, Rabbi y Zibran) y <a href="https://doi.org/10.17632/hz2d6gz7pc.5">SpaPhish</a> (Bustio-Martínez et al.), y comprobado también con <a href="https://doi.org/10.17632/h4bxjk84jb.2">SpearPhishMX</a> (Diaz, Martínez Cruz y Bustio Martinez). Los tres tienen licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Aquí solo se publican palabras con su peso, ningún correo.</p>
+</footer>
+<noscript><p class="dentro">El detector necesita JavaScript, porque analiza el correo en tu navegador.</p></noscript>
+<script type="module" src="js/pagina.js"></script>
+</body>
+</html>

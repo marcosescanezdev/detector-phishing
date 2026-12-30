@@ -17,3 +17,6 @@ __pycache__/
 
 # Modelos entrenados (se regeneran con el código)
 /models/
+
+# Configuración local de Claude Code
+.claude/
