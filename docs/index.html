@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- El navegador bloquea cualquier conexión que no sea a esta misma web. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
 <title>Detector de phishing explicable</title>
 <meta name="description" content="Pega un correo en español o inglés y mira qué partes lo hacen sospechoso. Todo ocurre en tu navegador.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2307080b'/%3E%3Cpath d='M5 9h22v14H5zl11 8 11-8' fill='none' stroke='%238fd0ff' stroke-width='2.5'/%3E%3C/svg%3E">
@@ -14,7 +14,11 @@
 <a class="salto" href="#correo">Ir al detector</a>
 <header class="dentro">
   <a href="https://marcosescanezdev.github.io/">Marcos</a>
-  <nav aria-label="Apartados"><a href="#como">Cómo decide</a><a href="#resultados">Resultados</a><a href="#limites">Límites</a></nav>
+  <nav aria-label="Principal">
+    <a class="apartado" href="#como">Cómo decide</a><a class="apartado" href="#resultados">Resultados</a><a class="apartado" href="#limites">Límites</a>
+    <a href="https://marcosescanezdev.github.io/#proyectos">Volver a proyectos</a>
+    <a class="btn corto" href="https://github.com/marcosescanezdev/detector-phishing">Ver código</a>
+  </nav>
 </header>
 
 <main>
@@ -46,7 +50,7 @@
     </div>
     <div id="detalle" hidden>
       <div class="escala">
-        <div class="barra" aria-hidden="true"><i class="corte" id="corte-medio"></i><i class="corte" id="corte-alto"></i><i id="aguja"></i></div>
+        <div id="bloques" aria-hidden="true"></div>
         <p id="puntuacion"></p>
       </div>
       <div id="bloque-frases"><h3>Lo que más suma</h3><ol id="frases"></ol></div>
@@ -67,18 +71,20 @@
 <section id="resultados" class="dentro texto">
   <h2>Resultados</h2>
   <p>Medidos con correos que el modelo no había visto. «Detectado» es la parte del phishing que encuentra; «falsas alarmas», la parte de correos legítimos que marca por error.</p>
+  <p><strong>En inglés, el 98,8 % no es solo phishing:</strong> los correos malos de las dos primeras pruebas incluyen mucho spam corriente. La de Nazario solo contiene phishing, y ahí detecta el 51,1 %.</p>
   <div class="tabla"><table>
-    <thead><tr><th scope="col">Prueba</th><th scope="col">Aviso</th><th scope="col">Detectado</th><th scope="col">Falsas alarmas</th></tr></thead>
+    <thead><tr><th scope="col">Prueba</th><th scope="col">Sospechoso</th><th scope="col">Phishing probable</th></tr></thead>
     <tbody id="cifras"></tbody>
   </table></div>
-  <p class="nota">El guion indica que esa prueba solo contiene phishing, así que no mide falsas alarmas.</p>
+  <p class="nota">Las pruebas sin falsas alarmas solo contienen phishing, así que no pueden medirlas.</p>
 </section>
 
 <section id="limites" class="dentro texto">
   <h2>Límites</h2>
   <ul>
     <li><strong>«Sin señales claras» no significa seguro.</strong> Se le escapan estafas con tono de conversación, sin urgencia ni enlaces.</li>
-    <li><strong>Confunde algunos avisos reales.</strong> Entregas, recibos y códigos de seguridad se parecen mucho a las estafas que los imitan.</li>
+    <li><strong>Se le puede engañar con texto normal.</strong> Si al ejemplo de la cuenta suspendida le pegas al final las notas de equipo, baja de 99 a 14.</li>
+    <li><strong>Confunde algunos avisos reales.</strong> Entregas, recibos y avisos de seguridad se parecen mucho a las estafas que los imitan.</li>
     <li><strong>Solo lee el texto.</strong> No comprueba el remitente, los adjuntos ni adónde llevan los enlaces.</li>
     <li><strong>En español ha aprendido de pocos correos,</strong> y no hay otra fuente completa con la que comprobar sus falsas alarmas.</li>
     <li><strong>En inglés, parte de los ejemplos malos son spam corriente,</strong> no phishing. Puede marcar publicidad.</li>

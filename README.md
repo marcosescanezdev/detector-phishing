@@ -2,6 +2,8 @@
 
 Clasifica un correo en **español o inglés** y señala qué palabras y frases lo hacen sospechoso. La demo funciona entera en el navegador, sin servidor: el texto que pegas no sale de tu equipo.
 
+**[Probar la demo](https://marcosescanezdev.github.io/detector-phishing/)**
+
 ![Demo con un correo falso de un banco, marcado como phishing probable y con las palabras sospechosas señaladas](docs/captura.jpg)
 
 ## Resultados
@@ -18,9 +20,11 @@ Medidos con correos que el modelo no había visto al entrenar. El detector tiene
 
 El guion indica que la prueba solo contiene phishing y esa métrica no se puede medir.
 
+**En inglés, la clase positiva mezcla spam y phishing**, salvo en la prueba de Nazario. El 98,7 % mide sobre todo si reconoce correo no deseado; el 51,1 % es la mejor referencia para el phishing.
+
 **La lectura importante es la caída entre la primera fila y las demás.** Con correos parecidos a los de entrenamiento casi acierta siempre; con phishing distinto, se le escapa cerca de la mitad.
 
-El segundo nivel, «phishing probable», avisa menos y se equivoca menos: 0,9 % de falsos positivos con otra fuente en inglés y en la validación en español. Todas las cifras, con ambos niveles, están en [reports/base.md](reports/base.md).
+El segundo nivel, «phishing probable», avisa menos y se equivoca menos: 0,9 % de falsos positivos con otra fuente en inglés y en la validación en español. Este último es algo optimista, porque el umbral se eligió con esas mismas predicciones. Todas las cifras, con ambos niveles, están en [reports/base.md](reports/base.md).
 
 ## Cómo funciona
 
@@ -57,10 +61,11 @@ Las cifras de acierto son del modelo completo; el tamaño, de la versión de 8 b
 ## Limitaciones y errores
 
 - **«Sin señales claras» no significa seguro.** Se le escapan estafas con tono de conversación, sin urgencia ni enlaces, y ofertas de crédito o inversión.
+- **Se le puede engañar con texto normal.** Al pegar una vez un correo de trabajo al final del ejemplo en inglés, la puntuación baja de 99 a 14; en español, de 98 a 82. Es la debilidad más seria frente a un atacante.
 - **Falsas alarmas.** Confunde avisos reales de entrega, recibos y códigos de seguridad con las estafas que los imitan. En inglés falla más con mensajes cortos: marca por error el 19,9 % de los legítimos de hasta 50 palabras.
 - **Correos largos en español.** No detecta el 28,6 % del phishing de entre 151 y 400 palabras.
 - **Pocos datos en español.** Se entrena con 1.134 correos y no hay otra fuente completa para medir sus falsos positivos.
-- **En inglés aprende también de spam.** CEAS_08 y Enron, las dos fuentes principales, mezclan spam corriente y phishing.
+- **En inglés aprende también de spam.** Entre sus señales más fuertes hay términos como «replica watches» o «viagra». CEAS_08 y Enron, las dos fuentes principales, mezclan spam corriente y phishing.
 - **Datos antiguos.** CEAS_08 es de 2008 y los correos de Enron son aún anteriores. No se ha probado con phishing reciente ni escrito con IA.
 - **Solo lee texto.** No comprueba remitente, adjuntos ni destino de los enlaces.
 - **La puntuación no es una probabilidad.** Ordena los correos por sospecha, pero no está calibrada.
@@ -126,6 +131,8 @@ tests/      Pruebas
 ```
 
 ## Datos y licencias
+
+El código tiene [licencia MIT](LICENSE). La fuente Archivo de la demo tiene su propia licencia, [OFL 1.1](docs/fuentes/OFL.txt).
 
 Las tres recopilaciones de correos tienen licencia CC BY 4.0. El repositorio no incluye ningún correo: la demo solo publica palabras con su peso.
 

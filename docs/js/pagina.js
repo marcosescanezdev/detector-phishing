@@ -25,6 +25,7 @@ const NIVELES = {
 // peso se reparte entre muchas palabras, así que los cortes bajan en proporción.
 const CORTES = [0.15, 0.4, 0.9];
 const APORTE_HABITUAL = 1.2;
+const BLOQUES = 50; // cada bloque son dos puntos
 
 const descargas = new Map();
 function cargar(nombre) {
@@ -75,6 +76,17 @@ function anotar({ texto, palabras }) {
   $("anotado").scrollTop = 0;
 }
 
+function dibujarBloques(probabilidad, umbralAlto) {
+  const bloques = Array.from({ length: BLOQUES }, (_, i) => {
+    const centro = (i + 0.5) / BLOQUES;
+    const zona = centro >= umbralAlto ? "alto" : centro >= 0.5 ? "medio" : "";
+    const bloque = crear("i", "", i < Math.ceil(probabilidad * BLOQUES) ? "lleno" : zona);
+    bloque.style.height = `${18 + 82 * centro}%`;
+    return bloque;
+  });
+  $("bloques").replaceChildren(...bloques);
+}
+
 function mostrar(resultado, idioma, umbralAlto) {
   const { clase, titulo, consejo } = NIVELES[resultado.nivel];
   $("resultado").className = clase;
@@ -83,9 +95,7 @@ function mostrar(resultado, idioma, umbralAlto) {
 
   const puntos = Math.floor(resultado.probabilidad * 100);
   const nombre = idioma === "es" ? "español" : "inglés";
-  $("aguja").style.left = `${resultado.probabilidad * 100}%`;
-  $("corte-medio").style.left = "50%";
-  $("corte-alto").style.left = `${umbralAlto * 100}%`;
+  dibujarBloques(resultado.probabilidad, umbralAlto);
   $("puntuacion").textContent =
     `Puntuación: ${puntos} de 100, con el modelo en ${nombre}. ` +
     `Avisa a partir de 50 y da el phishing por probable desde ${Math.round(umbralAlto * 100)}.`;
@@ -164,13 +174,18 @@ for (const campo of ["asunto", "correo"]) {
 }
 
 async function mostrarCifras() {
-  const porcentaje = (v) =>
-    v === null ? "–" : `${(v * 100).toFixed(1).replace(".", ",")} %`;
+  const porcentaje = (v) => `${(v * 100).toFixed(1).replace(".", ",")} %`;
+  const celda = ({ detectado, falsas_alarmas: falsas }) => {
+    const td = document.createElement("td");
+    td.append(crear("b", porcentaje(detectado)), crear("span", "detectado"));
+    if (falsas !== null) td.append(crear("span", `${porcentaje(falsas)} falsas alarmas`));
+    return td;
+  };
   const filas = (await cargar("resultados")).map((r) => {
     const fila = document.createElement("tr");
     const prueba = crear("th", r.prueba);
     prueba.scope = "row";
-    fila.append(prueba, ...[r.aviso, porcentaje(r.detectado), porcentaje(r.falsas_alarmas)].map((t) => crear("td", t)));
+    fila.append(prueba, celda(r.sospechoso), celda(r.phishing_probable));
     return fila;
   });
   $("cifras").replaceChildren(...filas);

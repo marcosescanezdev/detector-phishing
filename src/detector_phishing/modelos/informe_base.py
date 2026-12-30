@@ -133,7 +133,8 @@ fuente que solo contiene phishing.
 
 Validación cruzada de cinco partes repetida tres veces, con {espanol["correos"]} correos. Los de
 una misma campaña van siempre juntos ({espanol["campanas"]} grupos). No hay prueba externa
-completa: los falsos positivos solo se han medido con correos de la misma fuente.
+completa: los falsos positivos solo se han medido con correos de la misma fuente. Los de «phishing
+probable» son algo optimistas, porque el umbral se eligió con esas mismas predicciones.
 
 ## Comparación de configuraciones (umbral 0,50)
 

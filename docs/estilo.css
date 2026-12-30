@@ -6,6 +6,10 @@
   --borde: color-mix(in oklab, var(--ink) 48%, var(--bg));
   --sua: color-mix(in oklab, var(--ink) 74%, var(--bg));
 }
+@font-face {
+  font-family: Archivo; src: url(fuentes/archivo.woff2) format("woff2");
+  font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+}
 * { box-sizing: border-box; min-width: 0; }
 html { background: var(--bg); color-scheme: dark; scroll-behavior: smooth; }
 body { margin: 0; color: var(--ink); font: 400 17px/1.55 Archivo, "Helvetica Neue", Arial, sans-serif; }
@@ -25,8 +29,10 @@ a:hover { color: var(--ac); }
 
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 14px 0; }
 header > a { margin-right: auto; padding: 8px 0; font-weight: 800; font-size: 20px; text-decoration: none; }
-nav { display: flex; gap: 20px; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
 nav a { padding: 10px 0; font-size: 15px; font-weight: 500; text-decoration: none; }
+nav .btn.corto { padding: 0 14px; }
+nav .btn:hover { color: var(--bg); }
 .intro { display: grid; gap: 14px; padding: clamp(24px, 5vw, 64px) 0 clamp(24px, 3vw, 40px); }
 .intro p { color: var(--sua); font-size: 19px; }
 
@@ -61,9 +67,13 @@ textarea { resize: vertical; min-height: 220px; line-height: 1.5; }
 .alto #nivel, .medio #nivel { color: var(--riesgo); }
 .bajo #nivel { color: var(--ac); }
 #consejo, .leyenda span, .nota { color: var(--sua); }
-.barra { position: relative; height: 10px; margin: 8px 0 14px; border-radius: 2px; background: linear-gradient(90deg, var(--raya) 50%, color-mix(in oklab, var(--riesgo) 60%, var(--bg)) 50%, var(--riesgo)); }
-.barra i { position: absolute; top: -3px; height: 16px; width: 2px; background: var(--bg); }
-#aguja { top: -7px; width: 6px; height: 24px; margin-left: -3px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 3px var(--bg); }
+/* Torre de bloques, como las del portfolio: crece con la sospecha y se llena hasta la puntuación. */
+#bloques { display: flex; align-items: flex-end; gap: 2px; height: 64px; margin: 6px 0 14px; }
+#bloques i { flex: 1; background: var(--raya); }
+#bloques i.medio { background: color-mix(in oklab, var(--riesgo) 26%, var(--bg)); }
+#bloques i.alto { background: color-mix(in oklab, var(--riesgo) 42%, var(--bg)); }
+#bloques i.lleno { background: var(--lleno); }
+.bajo { --lleno: var(--ac); } .medio, .alto { --lleno: var(--riesgo); }
 #puntuacion { font-variant-numeric: tabular-nums; }
 #frases { display: grid; gap: 10px; margin-top: 10px; padding-left: 1.4em; }
 #frases li::marker { color: var(--riesgo); font-weight: 700; }
@@ -82,10 +92,11 @@ mark { padding: .1em .18em; border-radius: 3px; color: inherit; background: colo
 .texto ul { display: grid; gap: 12px; padding-left: 1.2em; }
 .tabla { overflow-x: auto; }
 table { width: 100%; max-width: 860px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--raya); text-align: left; vertical-align: top; }
-th:nth-child(n+3), td:nth-child(n+3) { text-align: right; padding-right: 0; padding-left: 12px; }
+th, td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--raya); text-align: left; vertical-align: top; }
 thead th { color: var(--sua); font-size: 15px; font-weight: 600; }
 tbody th { font-weight: 500; }
+td b { display: block; font-size: 19px; font-weight: 600; }
+td span { display: block; color: var(--sua); font-size: 15px; }
 .nota { font-size: 15px; }
 footer { margin-top: clamp(56px, 7vw, 100px); padding: 24px 0 48px; border-top: 1px solid var(--raya); color: var(--sua); font-size: 15px; }
 footer p { max-width: 90ch; }
@@ -93,5 +104,6 @@ footer p { max-width: 90ch; }
 @media (max-width: 900px) {
   .panel { grid-template-columns: minmax(0, 1fr); }
   .idioma { margin-left: 0; }
+  .apartado { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -17,11 +17,11 @@ PRUEBAS_WEB = {
     "en": {
         "prueba_interna": "Inglés, mismas fuentes",
         "prueba_externa_spamassassin": "Inglés, otra fuente",
-        "nazario_sin_haberlo_visto": "Inglés, solo phishing de otra colección",
+        "nazario_sin_haberlo_visto": "Inglés, solo phishing (Nazario)",
     },
     "es": {
         "validacion_cruzada": "Español, validación cruzada",
-        "complementaria_spearphishmx": "Español, phishing dirigido",
+        "complementaria_spearphishmx": "Español, solo phishing dirigido",
     },
 }
 ESCALA = 10_000  # los pesos se guardan como enteros, con cuatro decimales
@@ -46,25 +46,27 @@ def exportar_entidades(destino: Path) -> None:
     _guardar(html.entities.html5, destino)
 
 
+def _cifras(medida: dict) -> dict:
+    return {
+        "detectado": medida["exhaustividad"],
+        "falsas_alarmas": medida["tasa_falsos_positivos"],
+    }
+
+
 def exportar_resultados(destino: Path) -> None:
     """Copia las cifras de los informes, para que la página no pueda quedarse anticuada."""
     filas = []
     for idioma, pruebas in PRUEBAS_WEB.items():
         informe = json.loads((RAIZ / "reports" / f"base_{idioma}.json").read_text("utf-8"))
         for clave, titulo in pruebas.items():
-            for umbral, aviso in (
-                ("umbral_0.5", "Sospechoso"),
-                ("umbral_alto", "Phishing probable"),
-            ):
-                medida = informe["final"][clave][umbral]
-                filas.append(
-                    {
-                        "prueba": titulo,
-                        "aviso": aviso,
-                        "detectado": medida["exhaustividad"],
-                        "falsas_alarmas": medida["tasa_falsos_positivos"],
-                    }
-                )
+            medidas = informe["final"][clave]
+            filas.append(
+                {
+                    "prueba": titulo,
+                    "sospechoso": _cifras(medidas["umbral_0.5"]),
+                    "phishing_probable": _cifras(medidas["umbral_alto"]),
+                }
+            )
     _guardar(filas, destino)
 
 
