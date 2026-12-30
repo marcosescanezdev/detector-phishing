@@ -111,33 +111,33 @@
   },
   "final": {
     "c": 30.0,
-    "umbral_alto": 0.77,
+    "umbral_alto": 0.78,
     "validacion_cruzada": {
       "umbral_0.5": {
-        "precision": 0.9531101705784276,
-        "exhaustividad": 0.8789722785665991,
-        "f1": 0.9145255583870484,
-        "tasa_falsos_positivos": 0.033281331253250133,
-        "auc": 0.9813478137502782
+        "precision": 0.9501298495858728,
+        "exhaustividad": 0.8755916159567275,
+        "f1": 0.911331595248158,
+        "tasa_falsos_positivos": 0.03536141445657826,
+        "auc": 0.9808836978225578
       },
       "umbral_alto": {
-        "precision": 0.983708575887997,
-        "exhaustividad": 0.7741717376605814,
-        "f1": 0.8663978516703111,
-        "tasa_falsos_positivos": 0.009880395215808633,
-        "auc": 0.9813478137502782
+        "precision": 0.9843174198553655,
+        "exhaustividad": 0.7626774847870182,
+        "f1": 0.8593911766674146,
+        "tasa_falsos_positivos": 0.0093603744149766,
+        "auc": 0.9808836978225578
       }
     },
     "complementaria_spearphishmx": {
       "umbral_0.5": {
         "phishing": 1766,
         "legitimos": 0,
-        "detectados": 876,
+        "detectados": 875,
         "falsos_positivos": 0,
-        "exhaustividad": 0.4960362400906002,
+        "exhaustividad": 0.49546998867497166,
         "exhaustividad_ic95": [
-          0.47275078009188387,
-          0.5193389074824166
+          0.4721859813752144,
+          0.5187736615668432
         ],
         "tasa_falsos_positivos": null,
         "tasa_falsos_positivos_ic95": null,
@@ -148,12 +148,12 @@
       "umbral_alto": {
         "phishing": 1766,
         "legitimos": 0,
-        "detectados": 244,
+        "detectados": 234,
         "falsos_positivos": 0,
-        "exhaustividad": 0.13816534541336353,
+        "exhaustividad": 0.13250283125707815,
         "exhaustividad_ic95": [
-          0.12285473743081439,
-          0.15504674256603956
+          0.11748481127466763,
+          0.1491162223997584
         ],
         "tasa_falsos_positivos": null,
         "tasa_falsos_positivos_ic95": null,

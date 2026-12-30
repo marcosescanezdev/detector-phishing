@@ -259,28 +259,28 @@
   },
   "final": {
     "c": 30.0,
-    "umbral_alto": 0.95,
+    "umbral_alto": 0.93,
     "validacion_f1_por_fuente": {
-      "ceas_08": 0.8304287079932348,
-      "enron": 0.7733691212510211
+      "ceas_08": 0.8411773494695951,
+      "enron": 0.7700873234483971
     },
     "validacion_f1_media_por_c": {
-      "1.0": 0.7745026528475234,
-      "3.0": 0.7875295117262731,
-      "10.0": 0.7947344819918012,
-      "30.0": 0.8018989146221279,
-      "100.0": 0.7955669628352441
+      "1.0": 0.7865190312482759,
+      "3.0": 0.7946981318762814,
+      "10.0": 0.8010446550869577,
+      "30.0": 0.8056323364589961,
+      "100.0": 0.801541460933491
     },
     "nazario_sin_haberlo_visto": {
       "umbral_0.5": {
         "phishing": 1089,
         "legitimos": 0,
-        "detectados": 641,
+        "detectados": 557,
         "falsos_positivos": 0,
-        "exhaustividad": 0.588613406795225,
+        "exhaustividad": 0.5114784205693297,
         "exhaustividad_ic95": [
-          0.5591247938676633,
-          0.6174790250206367
+          0.4818011286003571,
+          0.541075013742687
         ],
         "tasa_falsos_positivos": null,
         "tasa_falsos_positivos_ic95": null,
@@ -291,12 +291,12 @@
       "umbral_alto": {
         "phishing": 1089,
         "legitimos": 0,
-        "detectados": 237,
+        "detectados": 203,
         "falsos_positivos": 0,
-        "exhaustividad": 0.21763085399449036,
+        "exhaustividad": 0.18640955004591367,
         "exhaustividad_ic95": [
-          0.19413841549802874,
-          0.2431084828630878
+          0.16439609983607897,
+          0.21062769135195775
         ],
         "tasa_falsos_positivos": null,
         "tasa_falsos_positivos_ic95": null,
@@ -309,80 +309,80 @@
       "umbral_0.5": {
         "phishing": 5439,
         "legitimos": 5824,
-        "detectados": 5362,
-        "falsos_positivos": 90,
-        "exhaustividad": 0.9858429858429858,
+        "detectados": 5372,
+        "falsos_positivos": 75,
+        "exhaustividad": 0.9876815591101306,
         "exhaustividad_ic95": [
-          0.9823428188450165,
-          0.9886573293128866
+          0.9843867853831069,
+          0.9902879139504177
         ],
-        "tasa_falsos_positivos": 0.015453296703296704,
+        "tasa_falsos_positivos": 0.012877747252747252,
         "tasa_falsos_positivos_ic95": [
-          0.012589758973593655,
-          0.01895564198582844
+          0.010286366856201217,
+          0.0161113307064779
         ],
-        "precision": 0.983492296404989,
-        "f1": 0.9846662381783123,
-        "auc": 0.9987513549375794
+        "precision": 0.9862309528180649,
+        "f1": 0.9869557229469043,
+        "auc": 0.9990090519427254
       },
       "umbral_alto": {
         "phishing": 5439,
         "legitimos": 5824,
-        "detectados": 4889,
+        "detectados": 5046,
         "falsos_positivos": 11,
-        "exhaustividad": 0.8988784703070417,
+        "exhaustividad": 0.9277440706012134,
         "exhaustividad_ic95": [
-          0.8905823058571488,
-          0.9066115716938714
+          0.9205570381282568,
+          0.9343272928800163
         ],
         "tasa_falsos_positivos": 0.0018887362637362637,
         "tasa_falsos_positivos_ic95": [
           0.001054981121983305,
           0.003379181947925802
         ],
-        "precision": 0.9977551020408163,
-        "f1": 0.9457394332140439,
-        "auc": 0.9987513549375794
+        "precision": 0.9978247973106585,
+        "f1": 0.9615091463414634,
+        "auc": 0.9990090519427254
       }
     },
     "prueba_externa_spamassassin": {
       "umbral_0.5": {
         "phishing": 1311,
         "legitimos": 3984,
-        "detectados": 1245,
-        "falsos_positivos": 272,
-        "exhaustividad": 0.9496567505720824,
+        "detectados": 1238,
+        "falsos_positivos": 304,
+        "exhaustividad": 0.9443173150266971,
         "exhaustividad_ic95": [
-          0.9364513863455204,
-          0.9602345718718042
+          0.9305565787438466,
+          0.9554817090620761
         ],
-        "tasa_falsos_positivos": 0.06827309236947791,
+        "tasa_falsos_positivos": 0.07630522088353414,
         "tasa_falsos_positivos_ic95": [
-          0.06084984938478621,
-          0.07652812470525788
+          0.06846325114479693,
+          0.0849635048226417
         ],
-        "precision": 0.8206987475280159,
-        "f1": 0.8804809052333805,
-        "auc": 0.986730867022629
+        "precision": 0.8028534370946823,
+        "f1": 0.8678583946722748,
+        "auc": 0.9830988714583736
       },
       "umbral_alto": {
         "phishing": 1311,
         "legitimos": 3984,
-        "detectados": 1050,
-        "falsos_positivos": 27,
-        "exhaustividad": 0.8009153318077803,
+        "detectados": 1009,
+        "falsos_positivos": 34,
+        "exhaustividad": 0.7696414950419527,
         "exhaustividad_ic95": [
-          0.7784342606802821,
-          0.8216380217908535
+          0.7460803897886809,
+          0.7916269659871022
         ],
-        "tasa_falsos_positivos": 0.00677710843373494,
+        "tasa_falsos_positivos": 0.00853413654618474,
         "tasa_falsos_positivos_ic95": [
-          0.00466186015546137,
-          0.00984262768578087
+          0.006113592332200579,
+          0.011901566544721713
         ],
-        "precision": 0.9749303621169917,
-        "f1": 0.8793969849246231,
-        "auc": 0.986730867022629
+        "precision": 0.9674017257909875,
+        "f1": 0.8572642310960068,
+        "auc": 0.9830988714583736
       }
     }
   }

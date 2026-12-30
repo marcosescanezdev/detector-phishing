@@ -145,8 +145,8 @@ completa: los falsos positivos solo se han medido con correos de la misma fuente
 
 {tabla_comparativa(espanol, "es")}
 
-Limpiar el vocabulario no mejora la validación. Se hace para no publicar nombres de personas y
-para que el modelo no se apoye en pistas del archivo de origen.
+Limpiar el vocabulario tiene un coste: detecta menos phishing de Nazario. Se hace para no publicar
+nombres de personas y para que el modelo no se apoye en pistas del archivo de origen.
 
 ## Dónde falla (umbral 0,50)
 
@@ -158,7 +158,7 @@ para que el modelo no se apoye en pistas del archivo de origen.
 
 {tabla_errores(propios, p_propios)}
 
-Al revisar los errores uno a uno se ve que:
+Al revisar los errores uno a uno, antes de quitar los últimos nombres de personas, se vio que:
 
 - En inglés, varias de las falsas alarmas más seguras son boletines en alemán. También confunde
   bromas y titulares cortos.

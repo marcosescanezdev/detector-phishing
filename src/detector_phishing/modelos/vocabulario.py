@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
 
+from detector_phishing.modelos.nombres import es_nombre_completo, personas_en_cabeceras
+
 MAX_TERMINOS = 30_000
 
 # Palabras ligadas al origen de los datos que no se detectan como nombres propios.
@@ -40,10 +42,11 @@ def nombres_propios(textos: pd.Series) -> set[str]:
     }
 
 
-def palabras_excluidas(correos: pd.DataFrame) -> set[str]:
+def palabras_excluidas(correos: pd.DataFrame, personas: set[tuple[str, str]]) -> set[str]:
     con_mayusculas = correos[~correos["fuente"].isin(_FUENTES_EN_MINUSCULAS)]
     nombres = nombres_propios(con_mayusculas["texto"])
     if correos["fuente"].nunique() > 1:
+        nombres |= {parte for persona in personas for parte in persona}
         # Con varias fuentes solo sobran los concentrados en una. "Dear" también lleva
         # siempre mayúscula, pero aparece en todas y ayuda a reconocer el phishing.
         por_fuente = {
@@ -64,7 +67,14 @@ def elegir_vocabulario(correos: pd.DataFrame, columna: str, min_correos: int) ->
     contador = CountVectorizer(token_pattern=r"\S+", ngram_range=(1, 2), min_df=min_correos)
     frecuencias = np.asarray(contador.fit_transform(correos[columna]).sum(axis=0)).ravel()
     terminos = contador.get_feature_names_out()
-    excluidas = palabras_excluidas(correos)
-    validos = [i for i, t in enumerate(terminos) if excluidas.isdisjoint(t.split())]
+    en_minusculas = correos[correos["fuente"].isin(_FUENTES_EN_MINUSCULAS)]
+    personas = personas_en_cabeceras(en_minusculas["texto"])
+    apellidos = {apellido for _, apellido in personas}
+    excluidas = palabras_excluidas(correos, personas)
+    validos = [
+        i
+        for i, t in enumerate(terminos)
+        if excluidas.isdisjoint(t.split()) and not es_nombre_completo(t, personas, apellidos)
+    ]
     validos.sort(key=lambda i: (-frecuencias[i], terminos[i]))
     return sorted(terminos[i] for i in validos[:MAX_TERMINOS])
