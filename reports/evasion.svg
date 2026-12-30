@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" role="img" aria-label="Phishing detectado según las palabras legítimas añadidas">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 892 430" role="img" aria-label="Phishing detectado según las palabras legítimas añadidas">
 <style>text{font:13px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#666}.cabecera{font-size:17px;font-weight:600;fill:#191919}.titulo{font-size:14px;font-weight:600;fill:#191919}.valor{fill:#191919}.medio{text-anchor:middle}.fin{text-anchor:end}polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}circle{stroke:#fff;stroke-width:2}.guia{stroke:#e7e7e7}.eje{stroke:#c2c2c2}</style>
-<rect width="920" height="430" fill="#fff"/>
+<rect width="892" height="430" fill="#fff"/>
 <text class="cabecera" x="16" y="30">Phishing detectado al añadir texto legítimo</text>
 <path d="M16 56h18" stroke="#257de0" stroke-width="3"/>
 <text x="41" y="60">Sin defensa, texto al final</text>

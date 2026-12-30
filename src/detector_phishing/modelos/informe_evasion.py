@@ -1,13 +1,16 @@
-"""Genera reports/evasion.md y su gráfica a partir de reports/evasion.json.
+"""Genera reports/evasion.md y las gráficas a partir de reports/evasion.json.
 
 Uso: python -m detector_phishing.modelos.informe_evasion
 """
 
 import json
+from typing import NamedTuple
 
+from detector_phishing.datos.fuentes import RAIZ
 from detector_phishing.modelos.entrenar_base import CARPETA_INFORMES
 from detector_phishing.modelos.informe_base import _fila, porcentaje
 
+CARPETA_GRAFICAS = RAIZ / "docs" / "graficas"
 PRUEBAS = {
     "externa_spamassassin": ("en", "Inglés, otra fuente"),
     "nazario_sin_haberlo_visto": ("en", "Inglés, solo phishing (Nazario)"),
@@ -18,38 +21,53 @@ ATAQUES = {"al_final": "al final", "intercalado": "intercalado"}
 DEFENSAS = {"base": "Sin defensa", "fragmentos": "Por fragmentos"}
 AVISOS = {"sospechoso": "Sospechoso", "phishing_probable": "Phishing probable"}
 
-# Líneas de la gráfica: defensa, ataque, nombre y color.
+# Líneas de la gráfica: defensa, ataque y nombre.
 _LINEAS = (
-    ("base", "al_final", "Sin defensa, texto al final", "#257de0"),
-    ("fragmentos", "al_final", "Por fragmentos, texto al final", "#f47230"),
-    ("fragmentos", "intercalado", "Por fragmentos, texto intercalado", "#00b894"),
+    ("base", "al_final", "Sin defensa, texto al final"),
+    ("fragmentos", "al_final", "Por fragmentos, texto al final"),
+    ("fragmentos", "intercalado", "Por fragmentos, texto intercalado"),
 )
 _PANELES = ("externa_spamassassin", "validacion_cruzada")
-_ANCHO, _ALTO, _ARRIBA, _IZQUIERDA, _SEPARACION = 320, 250, 122, 56, 128
+_ALTO, _IZQUIERDA = 250, 56
 
 
-def _panel(datos: dict, prueba: str, origen: int) -> list[str]:
+class Tema(NamedTuple):
+    fondo: str
+    tinta: str
+    secundaria: str
+    guia: str
+    eje: str
+    lineas: tuple[str, str, str]  # se distinguen también con daltonismo
+
+
+CLARO = Tema("#fff", "#191919", "#666", "#e7e7e7", "#c2c2c2", ("#257de0", "#f47230", "#00b894"))
+OSCURO = Tema(
+    "#07080b", "#e6edf5", "#a9afb6", "#24272c", "#474b51", ("#338ced", "#e76624", "#00a888")
+)
+
+
+def _panel(datos: dict, prueba: str, tema: Tema, origen: int, arriba: int, ancho: int) -> list[str]:
     idioma, titulo = PRUEBAS[prueba]
     palabras = datos["palabras"]
 
     def x(n: int) -> float:
-        return origen + n / palabras[-1] * _ANCHO
+        return origen + n / palabras[-1] * ancho
 
     def y(tasa: float) -> float:
-        return _ARRIBA + (1 - tasa) * _ALTO
+        return arriba + (1 - tasa) * _ALTO
 
-    svg = [f'<text class="titulo" x="{origen}" y="{_ARRIBA - 16}">{titulo}</text>']
+    svg = [f'<text class="titulo" x="{origen}" y="{arriba - 16}">{titulo}</text>']
     for marca in (0, 25, 50, 75, 100):
         alto, clase = y(marca / 100), "eje" if marca == 0 else "guia"
-        svg.append(f'<path class="{clase}" d="M{origen} {alto:.1f}h{_ANCHO}"/>')
+        svg.append(f'<path class="{clase}" d="M{origen} {alto:.1f}h{ancho}"/>')
         svg.append(f'<text class="fin" x="{origen - 8}" y="{alto + 4:.1f}">{marca} %</text>')
     for n in palabras:
-        svg.append(f'<text class="medio" x="{x(n):.1f}" y="{_ARRIBA + _ALTO + 20}">{n}</text>')
+        svg.append(f'<text class="medio" x="{x(n):.1f}" y="{arriba + _ALTO + 20}">{n}</text>')
     svg.append(
-        f'<text class="medio" x="{origen + _ANCHO / 2}" y="{_ARRIBA + _ALTO + 42}">'
+        f'<text class="medio" x="{origen + ancho / 2}" y="{arriba + _ALTO + 42}">'
         "Palabras añadidas</text>"
     )
-    for defensa, ataque, _, color in _LINEAS:
+    for (defensa, ataque, _), color in zip(_LINEAS, tema.lineas, strict=True):
         medidas = datos[idioma][defensa][prueba]["sospechoso"][ataque]
         puntos = [(x(n), y(medidas[str(n)]["tasa"])) for n in palabras]
         trazo = " ".join(f"{a:.1f},{b:.1f}" for a, b in puntos)
@@ -61,29 +79,55 @@ def _panel(datos: dict, prueba: str, origen: int) -> list[str]:
     return svg
 
 
-def grafica(datos: dict) -> str:
-    ancho = _IZQUIERDA + 2 * _ANCHO + _SEPARACION + 96
-    alto = _ARRIBA + _ALTO + 58
-    svg = [
+def _svg(ancho: int, alto: int, tema: Tema, contenido: list[str]) -> str:
+    partes = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {ancho} {alto}" role="img" '
         'aria-label="Phishing detectado según las palabras legítimas añadidas">',
-        "<style>text{font:13px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#666}"
-        ".cabecera{font-size:17px;font-weight:600;fill:#191919}"
-        ".titulo{font-size:14px;font-weight:600;fill:#191919}.valor{fill:#191919}"
+        f"<style>text{{font:13px system-ui,-apple-system,'Segoe UI',sans-serif;"
+        f"fill:{tema.secundaria}}}"
+        f".cabecera{{font-size:17px;font-weight:600;fill:{tema.tinta}}}"
+        f".titulo{{font-size:14px;font-weight:600;fill:{tema.tinta}}}.valor{{fill:{tema.tinta}}}"
         ".medio{text-anchor:middle}.fin{text-anchor:end}"
         "polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}"
-        "circle{stroke:#fff;stroke-width:2}.guia{stroke:#e7e7e7}.eje{stroke:#c2c2c2}</style>",
-        f'<rect width="{ancho}" height="{alto}" fill="#fff"/>',
-        '<text class="cabecera" x="16" y="30">Phishing detectado al añadir texto legítimo</text>',
+        f"circle{{stroke:{tema.fondo};stroke-width:2}}"
+        f".guia{{stroke:{tema.guia}}}.eje{{stroke:{tema.eje}}}</style>",
+        f'<rect width="{ancho}" height="{alto}" fill="{tema.fondo}"/>',
+        *contenido,
+        "</svg>",
+    ]
+    return "\n".join(partes) + "\n"
+
+
+def grafica(datos: dict) -> str:
+    """Los dos idiomas juntos y con leyenda, para el informe y el README."""
+    arriba, panel, separacion = 122, 320, 128
+    contenido = [
+        '<text class="cabecera" x="16" y="30">Phishing detectado al añadir texto legítimo</text>'
     ]
     posicion = 16
-    for *_, nombre, color in _LINEAS:
-        svg.append(f'<path d="M{posicion} 56h18" stroke="{color}" stroke-width="3"/>')
-        svg.append(f'<text x="{posicion + 25}" y="60">{nombre}</text>')
+    for (*_, nombre), color in zip(_LINEAS, CLARO.lineas, strict=True):
+        contenido.append(f'<path d="M{posicion} 56h18" stroke="{color}" stroke-width="3"/>')
+        contenido.append(f'<text x="{posicion + 25}" y="60">{nombre}</text>')
         posicion += 52 + round(6.7 * len(nombre))
     for i, prueba in enumerate(_PANELES):
-        svg += _panel(datos, prueba, _IZQUIERDA + i * (_ANCHO + _SEPARACION))
-    return "\n".join([*svg, "</svg>"]) + "\n"
+        origen = _IZQUIERDA + i * (panel + separacion)
+        contenido += _panel(datos, prueba, CLARO, origen, arriba, panel)
+    ancho = _IZQUIERDA + 2 * panel + separacion + 68
+    return _svg(ancho, arriba + _ALTO + 58, CLARO, contenido)
+
+
+def graficas_web(datos: dict) -> dict[str, str]:
+    """Una por idioma, oscuras y estrechas, para que se lean en el móvil. La leyenda es HTML."""
+    arriba, panel = 36, 226
+    return {
+        f"evasion_{PRUEBAS[prueba][0]}.svg": _svg(
+            _IZQUIERDA + panel + 62,
+            arriba + _ALTO + 54,
+            OSCURO,
+            _panel(datos, prueba, OSCURO, _IZQUIERDA, arriba, panel),
+        )
+        for prueba in _PANELES
+    }
 
 
 def tabla_deteccion(datos: dict, aviso: str) -> str:
@@ -142,6 +186,9 @@ normal. Aquí se mide cuánto funciona y si una defensa sencilla lo evita.
 """
     (CARPETA_INFORMES / "evasion.md").write_text(texto, encoding="utf-8", newline="\n")
     (CARPETA_INFORMES / "evasion.svg").write_text(grafica(datos), encoding="utf-8", newline="\n")
+    CARPETA_GRAFICAS.mkdir(exist_ok=True)
+    for nombre, svg in graficas_web(datos).items():
+        (CARPETA_GRAFICAS / nombre).write_text(svg, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

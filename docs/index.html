@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- El navegador bloquea cualquier conexión que no sea a esta misma web. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
 <title>Detector de phishing explicable</title>
 <meta name="description" content="Pega un correo en español o inglés y mira qué partes lo hacen sospechoso. Todo ocurre en tu navegador.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2307080b'/%3E%3Cpath d='M5 9h22v14H5zl11 8 11-8' fill='none' stroke='%238fd0ff' stroke-width='2.5'/%3E%3C/svg%3E">
@@ -15,7 +15,7 @@
 <header class="dentro">
   <a href="https://marcosescanezdev.github.io/">Marcos</a>
   <nav aria-label="Principal">
-    <a class="apartado" href="#como">Cómo decide</a><a class="apartado" href="#resultados">Resultados</a><a class="apartado" href="#limites">Límites</a>
+    <a class="apartado" href="#como">Cómo decide</a><a class="apartado" href="#resultados">Resultados</a><a class="apartado" href="#evasion">Cómo engañarlo</a><a class="apartado" href="#limites">Límites</a>
     <a href="https://marcosescanezdev.github.io/#proyectos">Volver a proyectos</a>
     <a class="btn corto" href="https://github.com/marcosescanezdev/detector-phishing">Ver código</a>
   </nav>
@@ -77,6 +77,23 @@
     <tbody id="cifras"></tbody>
   </table></div>
   <p class="nota">Las pruebas sin falsas alarmas solo contienen phishing, así que no pueden medirlas.</p>
+</section>
+
+<section id="evasion" class="dentro texto">
+  <h2>Cómo engañarlo</h2>
+  <p>La puntuación reparte su peso entre todas las palabras. Por eso, un atacante puede esconder su estafa añadiendo texto normal. Con 100 palabras de más, la detección baja del 94,4 % al 44,8 % en inglés y del 87,4 % al 39,8 % en español.</p>
+  <p>Probé una defensa: puntuar el correo en fragmentos de 50 palabras y quedarse con el más sospechoso. Frena el texto pegado al final, pero no a quien conoce la defensa y lo reparte por todo el correo.</p>
+  <figure>
+    <figcaption>Phishing detectado con el aviso «sospechoso»
+      <ul class="series"><li class="s1">Sin defensa, texto al final</li><li class="s2">Por fragmentos, texto al final</li><li class="s3">Por fragmentos, texto intercalado</li></ul>
+    </figcaption>
+    <div class="graficas">
+      <img src="graficas/evasion_en.svg" width="344" height="340" loading="lazy" alt="Inglés, de 0 a 400 palabras añadidas. Sin defensa, la detección cae del 94,4 % al 5,6 %. Por fragmentos, pasa del 94,7 % al 90,8 % con el texto al final y al 52,8 % intercalado.">
+      <img src="graficas/evasion_es.svg" width="344" height="340" loading="lazy" alt="Español, de 0 a 400 palabras añadidas. Sin defensa, la detección cae del 87,4 % al 0,8 %. Por fragmentos, pasa del 80,5 % al 74,6 % con el texto al final y al 19,1 % intercalado.">
+    </div>
+  </figure>
+  <p><strong>Esta demo no usa la defensa,</strong> porque empeora el uso normal. En inglés, las falsas alarmas suben del 7,6 % al 13,3 %. En español, la detección del phishing dirigido baja del 49,5 % al 13,7 %.</p>
+  <p><a href="https://github.com/marcosescanezdev/detector-phishing/blob/main/reports/evasion.md">Ver todas las mediciones</a></p>
 </section>
 
 <section id="limites" class="dentro texto">

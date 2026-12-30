@@ -1,7 +1,11 @@
+import json
+
 import numpy as np
 
 from detector_phishing.modelos.base import crear_modelo
+from detector_phishing.modelos.entrenar_base import CARPETA_INFORMES
 from detector_phishing.modelos.evasion import atacar, fragmentos, puntuar
+from detector_phishing.modelos.informe_evasion import CARPETA_GRAFICAS, grafica, graficas_web
 
 MALO = "su cuenta ha sido bloqueada verifique su contraseña ya"
 BUENO = "nos vemos el lunes en la reunión llevo el acta del equipo"
@@ -35,3 +39,10 @@ def test_puntuar_por_fragmentos_resiste_el_relleno_al_final():
     np.testing.assert_allclose(
         puntuar(modelo, [BUENO, atacado, BUENO], 10)[[0, 2]], puntuar(modelo, [BUENO], 10)[0]
     )
+
+
+def test_las_graficas_publicadas_son_las_del_informe():
+    datos = json.loads((CARPETA_INFORMES / "evasion.json").read_text("utf-8"))
+    assert (CARPETA_INFORMES / "evasion.svg").read_text("utf-8") == grafica(datos)
+    for nombre, svg in graficas_web(datos).items():
+        assert (CARPETA_GRAFICAS / nombre).read_text("utf-8") == svg

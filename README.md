@@ -58,10 +58,22 @@ Adapté `multilingual-e5-small` a esta tarea, recorté su vocabulario y lo reduj
 
 Las cifras de acierto son del modelo completo; el tamaño, de la versión de 8 bits, que acierta algo menos. El modelo de lenguaje se entrenó una sola vez y sin buscar los mejores ajustes, así que tiene margen de mejora. Detalles en [reports/comparacion.md](reports/comparacion.md).
 
+## Cómo engañarlo
+
+El modelo reparte el peso entre todas las palabras, así que un atacante puede diluir su estafa añadiendo texto normal. Medí cuánto funciona y probé una defensa: puntuar el correo en fragmentos de 50 palabras y quedarse con el más sospechoso.
+
+![Phishing detectado según las palabras añadidas, con y sin defensa, en inglés y en español](reports/evasion.svg)
+
+- **El ataque funciona.** Con 100 palabras añadidas al final, la detección baja del 94,4 % al 44,8 % en inglés y del 87,4 % al 39,8 % en español.
+- **La defensa frena el ataque sencillo, pero no a quien la conoce.** Con 400 palabras al final sigue detectando el 90,8 % en inglés. Si se reparten por todo el correo, el 52,8 %.
+- **No la uso en la demo, porque empeora el uso normal.** En inglés, los falsos positivos suben del 7,6 % al 13,3 %. En español, el phishing dirigido detectado baja del 49,5 % al 13,7 %.
+
+El método y todas las cifras están en [reports/evasion.md](reports/evasion.md).
+
 ## Limitaciones y errores
 
 - **«Sin señales claras» no significa seguro.** Se le escapan estafas con tono de conversación, sin urgencia ni enlaces, y ofertas de crédito o inversión.
-- **Se le puede engañar con texto normal.** Al pegar una vez un correo de trabajo al final del ejemplo en inglés, la puntuación baja de 99 a 14; en español, de 98 a 82. Es la debilidad más seria frente a un atacante.
+- **Se le puede engañar con texto normal.** Al pegar una vez un correo de trabajo al final del ejemplo en inglés, la puntuación baja de 99 a 14; en español, de 98 a 82. Es la debilidad más seria frente a un atacante, y está medida en [Cómo engañarlo](#cómo-engañarlo).
 - **Falsas alarmas.** Confunde avisos reales de entrega, recibos y códigos de seguridad con las estafas que los imitan. En inglés falla más con mensajes cortos: marca por error el 19,9 % de los legítimos de hasta 50 palabras.
 - **Correos largos en español.** No detecta el 28,6 % del phishing de entre 151 y 400 palabras.
 - **Pocos datos en español.** Se entrena con 1.134 correos y no hay otra fuente completa para medir sus falsos positivos.
@@ -101,6 +113,8 @@ python -m detector_phishing.modelos.entrenar_base en
 python -m detector_phishing.modelos.entrenar_base es
 python -m detector_phishing.modelos.informe_base
 python -m detector_phishing.modelos.exportar_web
+python -m detector_phishing.modelos.evasion
+python -m detector_phishing.modelos.informe_evasion
 ```
 
 El modelo de lenguaje es opcional. Necesita PyTorch, instalado según tu tarjeta gráfica, `pip install -e ".[lenguaje]"` y los archivos de [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) en `models/e5-small-original/`.
