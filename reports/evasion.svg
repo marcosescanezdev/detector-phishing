@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" role="img" aria-label="Phishing detectado según las palabras legítimas añadidas">
+<style>text{font:13px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#666}.cabecera{font-size:17px;font-weight:600;fill:#191919}.titulo{font-size:14px;font-weight:600;fill:#191919}.valor{fill:#191919}.medio{text-anchor:middle}.fin{text-anchor:end}polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}circle{stroke:#fff;stroke-width:2}.guia{stroke:#e7e7e7}.eje{stroke:#c2c2c2}</style>
+<rect width="920" height="430" fill="#fff"/>
+<text class="cabecera" x="16" y="30">Phishing detectado al añadir texto legítimo</text>
+<path d="M16 56h18" stroke="#257de0" stroke-width="3"/>
+<text x="41" y="60">Sin defensa, texto al final</text>
+<path d="M249 56h18" stroke="#f47230" stroke-width="3"/>
+<text x="274" y="60">Por fragmentos, texto al final</text>
+<path d="M502 56h18" stroke="#00b894" stroke-width="3"/>
+<text x="527" y="60">Por fragmentos, texto intercalado</text>
+<text class="titulo" x="56" y="106">Inglés, otra fuente</text>
+<path class="eje" d="M56 372.0h320"/>
+<text class="fin" x="48" y="376.0">0 %</text>
+<path class="guia" d="M56 309.5h320"/>
+<text class="fin" x="48" y="313.5">25 %</text>
+<path class="guia" d="M56 247.0h320"/>
+<text class="fin" x="48" y="251.0">50 %</text>
+<path class="guia" d="M56 184.5h320"/>
+<text class="fin" x="48" y="188.5">75 %</text>
+<path class="guia" d="M56 122.0h320"/>
+<text class="fin" x="48" y="126.0">100 %</text>
+<text class="medio" x="56.0" y="392">0</text>
+<text class="medio" x="96.0" y="392">50</text>
+<text class="medio" x="136.0" y="392">100</text>
+<text class="medio" x="216.0" y="392">200</text>
+<text class="medio" x="376.0" y="392">400</text>
+<text class="medio" x="216.0" y="414">Palabras añadidas</text>
+<polyline points="56.0,135.9 96.0,210.5 136.0,260.1 216.0,315.7 376.0,357.9" stroke="#257de0"/>
+<circle cx="56.0" cy="135.9" r="4" fill="#257de0"/>
+<circle cx="96.0" cy="210.5" r="4" fill="#257de0"/>
+<circle cx="136.0" cy="260.1" r="4" fill="#257de0"/>
+<circle cx="216.0" cy="315.7" r="4" fill="#257de0"/>
+<circle cx="376.0" cy="357.9" r="4" fill="#257de0"/>
+<text class="valor" x="385.0" y="361.9">
+5,6 %</text>
+<polyline points="56.0,135.2 96.0,146.8 136.0,146.6 216.0,145.5 376.0,145.1" stroke="#f47230"/>
+<circle cx="56.0" cy="135.2" r="4" fill="#f47230"/>
+<circle cx="96.0" cy="146.8" r="4" fill="#f47230"/>
+<circle cx="136.0" cy="146.6" r="4" fill="#f47230"/>
+<circle cx="216.0" cy="145.5" r="4" fill="#f47230"/>
+<circle cx="376.0" cy="145.1" r="4" fill="#f47230"/>
+<text class="valor" x="385.0" y="149.1">
+90,8 %</text>
+<polyline points="56.0,135.2 96.0,173.7 136.0,191.4 216.0,213.5 376.0,240.0" stroke="#00b894"/>
+<circle cx="56.0" cy="135.2" r="4" fill="#00b894"/>
+<circle cx="96.0" cy="173.7" r="4" fill="#00b894"/>
+<circle cx="136.0" cy="191.4" r="4" fill="#00b894"/>
+<circle cx="216.0" cy="213.5" r="4" fill="#00b894"/>
+<circle cx="376.0" cy="240.0" r="4" fill="#00b894"/>
+<text class="valor" x="385.0" y="244.0">
+52,8 %</text>
+<text class="titulo" x="504" y="106">Español, validación cruzada</text>
+<path class="eje" d="M504 372.0h320"/>
+<text class="fin" x="496" y="376.0">0 %</text>
+<path class="guia" d="M504 309.5h320"/>
+<text class="fin" x="496" y="313.5">25 %</text>
+<path class="guia" d="M504 247.0h320"/>
+<text class="fin" x="496" y="251.0">50 %</text>
+<path class="guia" d="M504 184.5h320"/>
+<text class="fin" x="496" y="188.5">75 %</text>
+<path class="guia" d="M504 122.0h320"/>
+<text class="fin" x="496" y="126.0">100 %</text>
+<text class="medio" x="504.0" y="392">0</text>
+<text class="medio" x="544.0" y="392">50</text>
+<text class="medio" x="584.0" y="392">100</text>
+<text class="medio" x="664.0" y="392">200</text>
+<text class="medio" x="824.0" y="392">400</text>
+<text class="medio" x="664.0" y="414">Palabras añadidas</text>
+<polyline points="504.0,153.4 544.0,213.8 584.0,272.6 664.0,351.2 824.0,370.0" stroke="#257de0"/>
+<circle cx="504.0" cy="153.4" r="4" fill="#257de0"/>
+<circle cx="544.0" cy="213.8" r="4" fill="#257de0"/>
+<circle cx="584.0" cy="272.6" r="4" fill="#257de0"/>
+<circle cx="664.0" cy="351.2" r="4" fill="#257de0"/>
+<circle cx="824.0" cy="370.0" r="4" fill="#257de0"/>
+<text class="valor" x="833.0" y="374.0">
+0,8 %</text>
+<polyline points="504.0,170.7 544.0,185.4 584.0,185.4 664.0,189.4 824.0,185.4" stroke="#f47230"/>
+<circle cx="504.0" cy="170.7" r="4" fill="#f47230"/>
+<circle cx="544.0" cy="185.4" r="4" fill="#f47230"/>
+<circle cx="584.0" cy="185.4" r="4" fill="#f47230"/>
+<circle cx="664.0" cy="189.4" r="4" fill="#f47230"/>
+<circle cx="824.0" cy="185.4" r="4" fill="#f47230"/>
+<text class="valor" x="833.0" y="189.4">
+74,6 %</text>
+<polyline points="504.0,170.7 544.0,224.4 584.0,256.9 664.0,289.8 824.0,324.3" stroke="#00b894"/>
+<circle cx="504.0" cy="170.7" r="4" fill="#00b894"/>
+<circle cx="544.0" cy="224.4" r="4" fill="#00b894"/>
+<circle cx="584.0" cy="256.9" r="4" fill="#00b894"/>
+<circle cx="664.0" cy="289.8" r="4" fill="#00b894"/>
+<circle cx="824.0" cy="324.3" r="4" fill="#00b894"/>
+<text class="valor" x="833.0" y="328.3">
+19,1 %</text>
+</svg>
